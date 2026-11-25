@@ -14,7 +14,7 @@ def get_latest_log_file():
         # Fallback to general cli.log
         fallback = os.path.expanduser(r"~\.gemini\antigravity-cli\cli.log")
         return fallback if os.path.exists(fallback) else None
-    return max(matches, key=os.path.getmtime)
+    return max(matches, key=os.path.getmtime )
 
 def run_monitor():
     config = load_config()
