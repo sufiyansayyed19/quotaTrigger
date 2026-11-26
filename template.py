@@ -1,8 +1,36 @@
-def build_html_email(model_groups, plan_name, timestamp_str):
+def build_html_email(model_groups, plan_name, timestamp_str, credits_info=None):
+    credits_html = ""
+    if credits_info:
+        avail_prompt = credits_info.get("available_prompt", 0)
+        monthly_prompt = credits_info.get("monthly_prompt", 0)
+        avail_flow = credits_info.get("available_flow", 0)
+        monthly_flow = credits_info.get("monthly_flow", 0)
+
+        credits_html = f"""
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+            <div style="font-weight: 700; color: #1e293b; font-size: 14px; margin-bottom: 10px; display: flex; align-items: center;">
+                <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #6366f1; margin-right: 8px;"></span>
+                Account Credits & Allowances
+            </div>
+            <table role="presentation" width="100%" style="font-size: 13px; color: #475569;">
+                <tr>
+                    <td style="padding: 4px 0;"><strong>Prompt Credits:</strong></td>
+                    <td align="right" style="color: #1e293b; font-weight: 600;">{avail_prompt:,} <span style="font-size: 11px; color: #94a3b8; font-weight: normal;">/ {monthly_prompt:,} (monthly)</span></td>
+                </tr>
+                <tr>
+                    <td style="padding: 4px 0;"><strong>Flow Credits:</strong></td>
+                    <td align="right" style="color: #1e293b; font-weight: 600;">{avail_flow:,} <span style="font-size: 11px; color: #94a3b8; font-weight: normal;">/ {monthly_flow:,} (monthly)</span></td>
+                </tr>
+            </table>
+        </div>
+        """
+
     cards_html = ""
     for model_name, info in model_groups.items():
         pct = info["pct"]
         reset = info["reset"]
+        time_left = info.get("time_left", "")
+        window_type = info.get("window_type", "Rolling (5-Hour)")
         
         # Color badge depending on percentage
         if pct >= 70:
@@ -17,6 +45,8 @@ def build_html_email(model_groups, plan_name, timestamp_str):
             badge_color = "#ef4444"  # Red
             bar_color = "#ef4444"
             status_text = "Low Quota"
+
+        time_badge = f"in {time_left}" if time_left and time_left != "Refreshed / Ready" else "Ready"
 
         cards_html += f"""
         <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
@@ -33,8 +63,8 @@ def build_html_email(model_groups, plan_name, timestamp_str):
             </div>
             
             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #64748b;">
-                <span>Available Headroom</span>
-                <span style="color: #475569; font-weight: 500;">Reset: <strong>{reset}</strong></span>
+                <span>{window_type}</span>
+                <span style="color: #475569; font-weight: 500;">Reset: <strong>{reset}</strong> ({time_badge})</span>
             </div>
         </div>
         """
@@ -69,6 +99,9 @@ def build_html_email(model_groups, plan_name, timestamp_str):
                             <p style="margin: 0 0 16px 0; font-size: 13px; color: #475569; line-height: 1.5;">
                                 Hi Sufiyan, here is your updated quota status and model headroom across your workspace:
                             </p>
+                            
+                            <!-- Account Credits & Allowances -->
+                            {credits_html}
                             
                             <!-- Cards -->
                             {cards_html}

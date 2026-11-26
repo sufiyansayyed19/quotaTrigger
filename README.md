@@ -29,22 +29,33 @@ Since you are using a personal Gmail account (`sufiyan.sayed92@gmail.com`), Goog
 
 ## 🚀 How to Use
 
-### 1. Test the Email Setup
-Run in your PowerShell or terminal:
+### 1. Instant Quota Email (PowerShell)
+To fetch current quota metrics and dispatch an email instantly:
 ```powershell
-python "C:\Users\skamalud\OneDrive - Capgemini\Documents\Python-Project\Quota_trigger\notifier.py"
+.\send-instant-quota.ps1
 ```
-You should receive a test email in `sufiyan.sayed92@gmail.com`.
 
-### 2. Run the Real-Time Event Monitor
+### 2. Recurring Timer Loop (PowerShell)
+To run a recurring timer loop that emails quota updates every 5 hours, custom hours, or weekly:
+```powershell
+# Default (every 5 hours)
+.\start-quota-timer-loop.ps1
+
+# Weekly recurring update (every 7 days / 168 hours)
+.\start-quota-timer-loop.ps1 -Weekly
+
+# Custom days (e.g., every 3 days)
+.\start-quota-timer-loop.ps1 -Days 3
+
+# Custom hours (e.g., every 2 hours)
+.\start-quota-timer-loop.ps1 -Hours 2
+
+# Send one instantly on start, then loop weekly
+.\start-quota-timer-loop.ps1 -Weekly -SendOnStart
+```
+
+### 3. Real-Time Event Monitor
 To listen continuously for Antigravity's quota reload events in the background:
 ```powershell
 python "C:\Users\skamalud\OneDrive - Capgemini\Documents\Python-Project\Quota_trigger\monitor.py"
 ```
-
-### 3. Or Run a 5-Hour Rolling Countdown Timer
-Whenever you exhaust your quota in a heavy coding sprint and want an alert right when the 5-hour rolling window clears:
-```powershell
-python "C:\Users\skamalud\OneDrive - Capgemini\Documents\Python-Project\Quota_trigger\timer_trigger.py" 5
-```
-Or set any custom hours (e.g. `python timer_trigger.py 2.5`).

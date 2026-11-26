@@ -36,9 +36,9 @@ def send_notification_email(subject=None, body_content=None):
     if not subject:
         subject = f"🚀 Antigravity Quota Refreshed! ({now_str})"
 
-    groups, plan_name, ts_str = get_quota_summary()
-    plain_text = body_content if body_content else format_quota_report(groups, plan_name, ts_str)
-    html_content = build_html_email(groups, plan_name, ts_str)
+    groups, plan_name, ts_str, credits_info = get_quota_summary()
+    plain_text = body_content if body_content else format_quota_report(groups, plan_name, ts_str, credits_info)
+    html_content = build_html_email(groups, plan_name, ts_str, credits_info)
 
     msg = MIMEMultipart("alternative")
     msg["From"] = f"Antigravity Monitor <{sender}>"
@@ -64,6 +64,8 @@ if __name__ == "__main__":
     print("Testing email notification with live quota report...")
     success = send_notification_email()
     if success:
-        print("Test passed!")
+        print("Notification sent successfully!")
+        sys.exit(0)
     else:
-        print("Test failed. Check your config.ini credentials.")
+        print("Failed to send notification. Check credentials or network connectivity.")
+        sys.exit(1)
